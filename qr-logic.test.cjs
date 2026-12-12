@@ -1,0 +1,21 @@
+// Run: node --test qr-logic.test.cjs (Node.js 18+; no npm install needed).
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm');
+const html=readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+const code=html.match(/<script id="qr-logic">([\s\S]*?)<\/script>/)[1];
+const q=vm.runInNewContext(code+'\nQRLogic',{URL,URLSearchParams,TextEncoder});
+const wifi={ssid:'Guest',security:'WPA',password:'password123',hidden:false};
+test('URL normalization',()=>assert.equal(q.build('url',{url:'example.com'}).data,'https://example.com/'));
+test('unsafe URLs and embedded credentials rejected',()=>{for(const url of ['javascript:alert(1)','ftp://example.com','https://user:pass@example.com'])assert.throws(()=>q.build('url',{url}));});
+test('text preserves whitespace and unicode',()=>assert.equal(q.build('text',{plain:' hi 👋 '}).data,' hi 👋 '));
+test('Wi-Fi special characters escaped',()=>assert.equal(q.escapeWifi('a;b:c,d\\e"f'),'a\\;b\\:c\\,d\\\\e\\"f'));
+test('Wi-Fi hidden and open format',()=>assert.equal(q.build('wifi',{...wifi,security:'nopass',hidden:true}).data,'WIFI:T:nopass;S:Guest;H:true;;'));
+test('missing password and oversized SSID rejected',()=>{assert.throws(()=>q.build('wifi',{...wifi,password:''}));assert.throws(()=>q.build('wifi',{...wifi,ssid:'😀'.repeat(9)}));});
+test('short WPA soft warning; valid password no warning',()=>{assert.ok(q.build('wifi',{...wifi,password:'short'}).warning);assert.equal(q.build('wifi',wifi).warning,'');assert.equal(q.wifiWarning('a'.repeat(64),'WPA'),'');});
+test('email parameters encoded',()=>assert.equal(q.build('email',{email:'a+b@example.com',subject:'A&B',message:'hello!'}).data,'mailto:a%2Bb@example.com?subject=A%26B&body=hello!'));
+test('malformed settings fallback',()=>{assert.equal(q.preferences('{broken').theme,'light');assert.equal(q.preferences({size:'oops',foreground:'<svg>'}).size,'2048');});
+test('password never stored and Wi-Fi memory opt-in',()=>{const p=q.preferences({...wifi,rememberWifi:false});assert.equal(p.ssid,'');assert.equal(p.password,undefined);const yes=q.preferences({...wifi,rememberWifi:true});assert.equal(yes.ssid,'Guest');assert.equal(yes.password,undefined);});
+test('template never contains or consumes passwords',()=>{const url=q.templateLink('https://example.com/?password=secret#hash',wifi);assert.equal(url,'https://example.com/?ssid=Guest&type=WPA');assert.equal(q.templateFrom('?ssid=Guest&type=WPA&password=secret').password,undefined);});
+test('contrast and duplicate payload',()=>{assert.ok(q.contrast('#000000','#ffffff')>=21);assert.ok(q.contrast('#ffffff','#000000')<1);assert.ok(q.duplicate([{data:'same'}],'same'));assert.equal(q.duplicate([{data:'same'}],'different'),false);});

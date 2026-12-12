@@ -20,6 +20,41 @@ service needed to generate a code.
 
 ---
 
+## ✨ New in QR Studio 2
+
+QR Studio is the next step after the original
+[WiFi QR Code Generator](https://github.com/SVerma2696/WiFi_QRCode).
+It brings the original project's useful printing and Wi-Fi tools into
+one generator for school posters, clubs, guest networks, and more.
+
+- **Print one card or many.** Give a card a title and print it directly,
+  or collect up to 60 different codes in a queue and print them together.
+  The queue supports every QR type, not just Wi-Fi.
+- **Light and dark mode.** Your interface theme, QR colors, PNG size,
+  and error correction choice are remembered in your browser when storage
+  is available. Changing the interface theme never changes your QR colors.
+- **Optional Wi-Fi memory.** Remember the network name, security, and
+  hidden-network setting only if you tick the checkbox. Passwords are
+  never intentionally stored in browser preferences.
+- **Safer template links.** Copy a template containing the network name,
+  security type, and hidden status. Passwords are neither included nor
+  read from the URL. A template may still reveal the network name.
+- **Better Wi-Fi validation.** Missing credentials and oversized SSIDs
+  are errors; unusual WPA or WEP key lengths are warnings, so the preview
+  remains available. You can show or hide your password while editing.
+- **Copy QR data and clear inputs.** Wi-Fi copying asks for confirmation
+  because the encoded data can contain the password.
+- **Tests against the actual app logic.** The Node test file reads the
+  pure logic script inside `index.html`, instead of keeping a second
+  copy that can drift out of sync.
+
+The bundled encoder still needs no CDN, subscription, or backend. The
+original Wi-Fi center logo was intentionally left out of QR Studio's
+QR matrices to avoid obscuring modules; printed cards can have their own
+readable title instead.
+
+---
+
 ## 🌐 How to Access
 
 You don't need to download an app, install anything, or type any code.
@@ -90,6 +125,21 @@ screen). When your code is ready, pick a download format:
 Click **Download PNG** or **Download SVG**. Your browser saves the image
 just like any other download.
 
+### 🖨️ Print a card or a whole sheet
+
+1. Generate a QR code as usual.
+2. Optionally enter a **Print card title** (for example, Club Fair).
+3. Click **Print card** for one card, or **Add to queue** to collect more.
+4. Change the input or type and add another card. Duplicate encoded data
+   is rejected; remove the existing card first if you want to replace it.
+5. Click **Print all cards**. Pick a printer or Save as PDF in the browser's
+   print dialog. The interface is hidden from the printed output.
+
+The queue holds up to 60 cards in memory and is cleared when the page
+reloads. You can remove any card individually or clear the entire queue.
+For Wi-Fi, a readable password is excluded from the card text unless you
+explicitly opt in. The QR image itself still contains the password.
+
 ### 🎨 Putting your QR code on a Canva poster
 
 1. Copy the link you want people to open (for example, an event RSVP
@@ -110,6 +160,16 @@ sharing settings.
 ---
 
 ## ⚙️ Features
+
+* **Light and dark modes** — the interface theme is independent of QR colors.
+* **Optional Wi-Fi preferences and password visibility** — remember
+  non-password network details and reveal the password only when needed.
+* **Password-free Wi-Fi template links** — reuse network settings without
+  putting the password into a URL.
+* **Single and batch printing** — up to 60 titled cards across all four
+  QR types; duplicate detection and individual removal.
+* **Copy encoded data** — inspect or reuse the payload with an explicit
+  confirmation for Wi-Fi codes.
 
 * **Four kinds of QR codes** — links, plain text, Wi-Fi credentials,
   and email drafts, all from the same page.
@@ -149,6 +209,7 @@ QR-Studio/
 │                            JavaScript: QR encoding, validation,
 │                            live preview, and image downloads.
 │
+├── qr-logic.test.cjs         Node tests of the actual embedded logic.
 ├── README.md                This guide.
 ├── THIRD-PARTY-LICENSE.txt  License notices for the bundled QR encoder.
 └── .nojekyll                Tells GitHub Pages to serve the files as-is.
@@ -205,8 +266,20 @@ Before pushing a change to GitHub, try these checks in your browser:
   controls remain usable.
 - Open the local `index.html` file while offline and generate a code.
 
-These are manual checks; the supplied project does not contain an
-automated test suite or a GitHub Actions test workflow.
+### Automated logic tests
+
+Install Node.js 18 or newer if you want to run the tests (not needed for
+website users). From the project folder:
+
+```bash
+node --test qr-logic.test.cjs
+```
+
+The 12 tests exercise the same pure `QRLogic` script the website runs:
+URL validation, Unicode, Wi-Fi escaping and warnings, email formatting,
+settings validation, password exclusion, safe templates, contrast, and
+duplicate detection. No npm install is needed. Browser and physical
+scan checks are still useful. There is no custom Actions test workflow.
 
 ---
 
@@ -219,7 +292,7 @@ need a backend, a static site is all it needs.
 ### First-time setup
 
 1. Create a public repository called `QR-Studio` on GitHub.
-2. Put the four project files in the root of the repository and commit
+2. Put the project files in the root of the repository and commit
    them to the `main` branch.
 3. Open the repository's **Settings → Pages**.
 4. Under **Build and deployment**, set Source to **Deploy from a branch**.
@@ -265,7 +338,7 @@ of squares, and then draws the grid as an image.
 User input (Link / Text / Wi-Fi / Email)
                     |
                     v
-          payload() [index.html]
+          QRLogic.build() [index.html]
       Format and validate the input
                     |
                     v
@@ -403,7 +476,7 @@ intact when placing the code on a flyer or poster.
 
 ## 🔒 Privacy & Security
 
-QR Studio does not have an account system, analytics scripts, a QR
+QR Studio does not have an account system, analytics scripts, a persistent QR
 history, or a backend that receives the information you enter. The
 encoder is bundled in the page, and image files are generated locally.
 
@@ -421,8 +494,13 @@ A few things to keep in mind:
   request information when someone loads the hosted page. The
   generator itself does not send entered QR payloads to GitHub.
 
-The app does not intentionally save your inputs after you leave the
-page. Your downloaded images remain wherever your browser saved them.
+The app intentionally saves only appearance preferences and, if you
+opt in, Wi-Fi SSID, security, and hidden status in localStorage. It does
+not intentionally save passwords, link/text/email content, or the print
+queue. Queued QR payloads and any optional printed password are held in
+memory until removed or the page reloads. Browser autofill, clipboard
+history, downloads, printouts and template URLs are separate things to
+consider. Your downloaded images remain wherever your browser saved them.
 
 ---
 
@@ -456,10 +534,11 @@ Try the actual phone or scanner you'll be using.
 
 No. There is no redirect server or scan analytics built into QR Studio.
 
-**Can it add logos, create bulk codes, or manage dynamic links?**
+**Can it add logos, generate a CSV of codes, or manage dynamic links?**
 
-Not in the supplied version. It focuses on generating and downloading
-individual static codes.
+No. QR Studio supports a manually assembled batch print queue, but not
+CSV bulk import or managed dynamic links. Logos inside the QR matrix are
+not supported, to avoid obscuring the encoded data.
 
 ---
 

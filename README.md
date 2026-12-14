@@ -1,80 +1,69 @@
 # QR Studio 📱
 
-**In one sentence:** QR Studio is a free website that turns links, text,
-Wi-Fi details, and email addresses into downloadable QR codes without
-making you pay for a subscription or sign up for an account.
+**In one sentence:** QR Studio is a free, privacy-friendly website that turns
+links, messages, Wi-Fi networks, contacts, events and other information into
+QR codes you can verify, download, copy and print without a subscription.
 
-You pick what you want to share, type or paste it in, and a QR code
-appears as you go. Change the colors if you want it to match your poster,
-pick an image size, and download it. That's it — the code is yours to
-keep, print, and share.
+![QR Studio 3 showing a verified club registration QR code](screenshot.png)
+
+You pick what you're sharing, type it in, and a QR code appears. Give it a
+color, a name, and a size that fits your poster, then download it or add it
+to a print queue. The code is yours to keep.
 
 The idea came from a friend who regularly makes school posters and kept
-running into QR code websites that wanted a subscription. QR Studio was
-built to make that one everyday job simple and free.
-
-Under the hood, it's also an exercise in browser-side data encoding,
-image generation, error correction, and responsive web design. All of
-it lives in one HTML file, with no server to maintain and no outside
-service needed to generate a code.
+running into QR code websites that wanted a subscription. QR Studio grew
+out of the author's earlier [WiFi QR Code Generator](https://github.com/SVerma2696/WiFi_QRCode),
+expanding that project's Wi-Fi, privacy and printing features into a more
+general tool for students, educators and clubs.
 
 ---
 
-## ✨ New in QR Studio 2
+## ✨ New in QR Studio 3
 
-QR Studio is the next step after the original
-[WiFi QR Code Generator](https://github.com/SVerma2696/WiFi_QRCode).
-It brings the original project's useful printing and Wi-Fi tools into
-one generator for school posters, clubs, guest networks, and more.
-
-- **Print one card or many.** Give a card a title and print it directly,
-  or collect up to 60 different codes in a queue and print them together.
-  The queue supports every QR type, not just Wi-Fi.
-- **Light and dark mode.** Your interface theme, QR colors, PNG size,
-  and error correction choice are remembered in your browser when storage
-  is available. Changing the interface theme never changes your QR colors.
-- **Optional Wi-Fi memory.** Remember the network name, security, and
-  hidden-network setting only if you tick the checkbox. Passwords are
-  never intentionally stored in browser preferences.
-- **Safer template links.** Copy a template containing the network name,
-  security type, and hidden status. Passwords are neither included nor
-  read from the URL. A template may still reveal the network name.
-- **Better Wi-Fi validation.** Missing credentials and oversized SSIDs
-  are errors; unusual WPA or WEP key lengths are warnings, so the preview
-  remains available. You can show or hide your password while editing.
-- **Copy QR data and clear inputs.** Wi-Fi copying asks for confirmation
-  because the encoded data can contain the password.
-- **Tests against the actual app logic.** The Node test file reads the
-  pure logic script inside `index.html`, instead of keeping a second
-  copy that can drift out of sync.
-
-The bundled encoder still needs no CDN, subscription, or backend. The
-original Wi-Fi center logo was intentionally left out of QR Studio's
-QR matrices to avoid obscuring modules; printed cards can have their own
-readable title instead.
+* **Verify before sharing.** Read the rendered QR image back and compare
+  the recovered text with what you entered. Use the browser's native
+  barcode detector where available, otherwise a bundled clean-image reader.
+* **Five new QR types.** Calendar events, contact cards, phone calls,
+  text messages (SMS), and map locations join the original four types.
+* **CSV import.** Fill the existing 60-card queue from a spreadsheet.
+* **Print layouts.** Choose 1, 2, 4 or 6 cards per sheet, Letter or A4,
+  and optional dashed cut lines.
+* **Better exports.** Copy a PNG directly, use a transparent background,
+  give files meaningful names, or choose rounded or dot modules.
+* **Installable website.** A manifest, app icons and service worker let
+  supported browsers install the hosted app and use it offline after caching.
+* **Smaller codes for some inputs.** The encoder now chooses numeric,
+  alphanumeric or UTF-8 byte mode for the entire payload.
+* **A safer Wi-Fi template.** Network names are limited by UTF-8 bytes,
+  not JavaScript character count.
+* **Engineering checks.** Automated tests exercise the actual encoding
+  and decoding logic, and GitHub Actions runs the suite on pushes and PRs.
 
 ---
 
 ## 🌐 How to Access
 
-You don't need to download an app, install anything, or type any code.
-All you need is a web browser.
-
 **[Open QR Studio](https://sverma2696.github.io/QR-Studio/)**
 
-The link works once GitHub Pages has been enabled for this repository.
+Once GitHub Pages is deployed, no account, installation, payment or API key
+is needed. Open the link in a modern browser on a computer, phone or tablet.
+You can also download the repository and open `index.html` locally.
 
-| Your device | What to do |
-| --- | --- |
-| Windows, Mac, or Linux | Open the website in your browser. |
-| iPhone or iPad | Open the website in Safari or another modern browser. |
-| Android phone or tablet | Open the website in Chrome or another modern browser. |
+### 📲 Install it (optional)
 
-Bookmark the page if you make QR codes often. You can also add it to
-your phone's home screen using your browser's menu.
+1. Open the hosted website while connected to the internet.
+2. In Chrome or Edge, use the install icon in the address bar or the browser
+   menu's **Install app** / **Install QR Studio** option, if available.
+3. On iPhone or iPad, use Safari → Share → **Add to Home Screen**.
+4. On Android, use the browser's **Install app** or **Add to Home screen**.
+5. After the first successful load and service worker installation, the
+   app files can be served from the local cache. Test by opening the app
+   while offline.
 
-Want a copy that you can open without internet access? See
-[How to Run](#-how-to-run) below.
+Installation, storage and offline behavior depend on the browser and its
+settings. A local HTML file can generate QR codes offline without a service
+worker; installation and clipboard image support require an appropriate
+secure browser context.
 
 ---
 
@@ -82,142 +71,152 @@ Want a copy that you can open without internet access? See
 
 ### 1. Pick what you're sharing
 
-At the top of the generator, choose one of the four tabs:
-
-| Type | What you enter | What happens when someone scans it |
+| Type | What you enter | What a compatible scanner offers |
 | --- | --- | --- |
-| Link | A website address, Google Form, event sign-up, or social profile | Their phone offers to open the link. |
-| Text | A message or other plain text | Their scanner displays the text. |
-| Wi-Fi | Network name, security type, and password (if needed) | Compatible phones offer to join the network. |
-| Email | Recipient, optional subject, and optional message | A compatible email app opens a new draft. |
+| Link | Website URL, event sign-up or Google Form | Open the website |
+| Text | Plain text | Display the message |
+| Wi-Fi | SSID, security, password and hidden status | Join a network |
+| Email | Address, optional subject and body | Compose an email |
+| Event | Title, start, end and optional location | Add a calendar event |
+| Contact | Name, optional phone, email and role | Save a contact |
+| Call | Phone number | Open the dialer |
+| SMS | Phone number and optional message | Compose a text message |
+| Map | Address or place name | Open a Google Maps search |
 
-For a link, you can paste the whole address or just type the website's
-name with its domain (like `example.com`). QR Studio adds `https://`
-when you leave out the protocol.
-
-Not sure where to start? Click **Try an example link** on the Link tab.
+The calendar form interprets the entered times in your device's time zone
+and encodes them in UTC. Check your device's time zone before making an event
+poster. Different phone cameras and apps support different QR payloads; some
+will display raw text rather than offer an automatic action.
 
 ### 2. Make it yours
 
-The QR code appears automatically as you enter your information.
+Choose foreground and background colors, PNG resolution (512, 1024, 2048 or
+4096 pixels), error correction (L, M, Q or H), and a module shape.
+Square modules on a light background are the recommended choice for printed
+posters. Rounded and dot styles keep the three finder patterns solid, but
+may be harder for some scanners to read.
 
-- **QR color** — the color of the little squares that hold your data.
-- **Background** — the color behind those squares and around the edge.
-- **PNG resolution** — how many pixels wide and tall the downloaded PNG
-  will be. Pick 512, 1024, 2048, or 4096.
-- **Error correction** — how much extra information the code carries
-  to help a scanner recover from damage or poor printing.
+Transparent exports omit the background in PNG and SVG. Put them on a solid,
+light surface and preserve the four-module quiet zone. Print cards always
+use an opaque background (white if transparent export is selected).
 
-The defaults are a dark QR color, a white background, 2048 × 2048
-pixels, and medium error correction. Click **Reset appearance** to get
-those settings back without clearing what you typed.
+Your appearance settings and light/dark mode are remembered locally. Use
+**Reset appearance** to restore the defaults.
 
-### 3. Preview and download
+### 3. Verify and download
 
-Look at the live preview on the right (or farther down on a smaller
-screen). When your code is ready, pick a download format:
+1. Click **Verify scan** to read the rendered image. A successful check
+   means the recovered payload exactly matches the original.
+2. Optionally enter a **Card title / download name**, such as `Club Fair RSVP`.
+3. Click **Download PNG**, **Download SVG**, or **Copy image**.
+4. Put the image on your poster and scan-test the final design at its actual
+   printed size and viewing distance.
 
 | Format | Best for |
 | --- | --- |
-| PNG | Canva, school posters, slides, documents, and most everyday designs. |
-| SVG | Large prints and design software that supports vector images. It stays sharp at any size. |
+| PNG | Canva, slides, documents and everyday designs |
+| SVG | Vector editing and large prints |
+| Copy image | Pasting directly into a supported application |
 
-Click **Download PNG** or **Download SVG**. Your browser saves the image
-just like any other download.
+The verification uses the same raster rendering as PNG export. Transparent
+codes are checked on white; the actual poster background can still affect
+scanning. A successful digital check is not a guarantee of physical scanning.
+If the browser denies image clipboard access, download the PNG instead.
 
-### 🖨️ Print a card or a whole sheet
+### 🔍 Decode an existing QR image
 
-1. Generate a QR code as usual.
-2. Optionally enter a **Print card title** (for example, Club Fair).
-3. Click **Print card** for one card, or **Add to queue** to collect more.
-4. Change the input or type and add another card. Duplicate encoded data
-   is rejected; remove the existing card first if you want to replace it.
-5. Click **Print all cards**. Pick a printer or Save as PDF in the browser's
-   print dialog. The interface is hidden from the printed output.
+In section 05, choose a PNG, JPEG or WebP image. The app displays the decoded
+text without opening it or following links automatically. The native
+BarcodeDetector API is used when supported. The bundled fallback reads clean,
+straight, square images with intact modules and common encoding modes. It
+checks Reed–Solomon parity but does not repair damaged data or correct angled
+photographs. No image is uploaded to a remote service.
 
-The queue holds up to 60 cards in memory and is cleared when the page
-reloads. You can remove any card individually or clear the entire queue.
-For Wi-Fi, a readable password is excluded from the card text unless you
-explicitly opt in. The QR image itself still contains the password.
+### 🖨️ Print cards and import a CSV
 
-### 🎨 Putting your QR code on a Canva poster
+Enter a card title and click **Add to queue**. Repeat until you have the
+cards you need. You can remove individual cards, clear the queue, or choose
+**Print all cards**. The queue is temporary and is cleared on reload.
 
-1. Copy the link you want people to open (for example, an event RSVP
-   form).
-2. Paste it into QR Studio's **Link** tab.
-3. Keep the default colors, or pick a dark color and a light background.
-4. Pick **2048 × 2048 px** and click **Download PNG**.
-5. Open your poster in Canva and go to **Uploads → Upload files**.
-6. Pick the QR code image and place it on your poster.
-7. Resize it without stretching, cropping, or covering its border.
-8. Scan the finished poster with your phone before printing or sharing.
+For bulk creation, click **Download example CSV** or make a UTF-8 CSV with
+exactly these three columns:
 
-**One small but important thing:** if you're using a Google Form or
-shared document, check that the people scanning the code actually have
-permission to open it. A working QR code can't change a private file's
-sharing settings.
+```csv
+type,title,data
+url,Club registration,https://example.com/club
+text,Room 101,"Welcome, everyone!"
+phone,Club office,+15551234567
+map,Meeting location,Campus Center
+email,Contact us,club@example.com
+```
+
+The import accepts `url` (or `link`), `text`, `wifi`, `email`, `event`,
+`contact`, `phone`, `sms`, and `map`. For Wi-Fi, event and contact, the data
+column must contain the already formatted WIFI, iCalendar or vCard payload.
+Use **Copy QR data** to obtain that payload; quote multiline or comma-containing
+values in the CSV and double any embedded quote characters. Imported raw
+payloads receive basic format checks, not full semantic validation. Duplicate
+payloads and invalid rows are skipped, and a summary shows why.
+
+Select 1, 2, 4 or 6 cards per page, Letter or A4, and optionally cut lines.
+Use the corresponding paper size in the browser print dialog and disable
+browser-added headers/footers if needed. Print or save as PDF. Always
+check the print preview before sending a large batch to a printer.
+
+### 🎨 Putting a QR code on a Canva poster
+
+1. Paste your club sign-up link into **Link**.
+2. Keep a dark foreground and light background.
+3. Select 2048 px, give the file a recognizable title and verify the code.
+4. Download the PNG or copy it into your design where supported.
+5. Preserve the quiet border and don't stretch the code.
+6. Scan the finished poster and check that the destination is public.
 
 ---
 
 ## ⚙️ Features
 
-* **Light and dark modes** — the interface theme is independent of QR colors.
-* **Optional Wi-Fi preferences and password visibility** — remember
-  non-password network details and reveal the password only when needed.
-* **Password-free Wi-Fi template links** — reuse network settings without
-  putting the password into a URL.
-* **Single and batch printing** — up to 60 titled cards across all four
-  QR types; duplicate detection and individual removal.
-* **Copy encoded data** — inspect or reuse the payload with an explicit
-  confirmation for Wi-Fi codes.
-
-* **Four kinds of QR codes** — links, plain text, Wi-Fi credentials,
-  and email drafts, all from the same page.
-* **Unlimited generation** — no daily quota, account, subscription,
-  paid upgrade, or API key.
-* **Live preview** — the code updates as you type and change its
-  appearance. There's no separate Generate button.
-* **Custom colors** — change both the QR squares and the background.
-  A warning appears when the colors are too similar or reversed.
-* **Four PNG sizes** — 512, 1024, 2048, and 4096 pixels square.
-* **Scalable SVG exports** — vector shapes rather than a fixed grid of
-  image pixels, so they stay sharp when resized.
-* **Four error correction levels** — choose between a simpler code and
-  more redundancy for recovering damaged data.
-* **A built-in quiet zone** — four small squares' worth of empty space
-  around every code, so scanners can find its edges.
-* **Input validation** — checks for invalid links, invalid email
-  addresses, missing Wi-Fi passwords, and content that is too long.
-* **A layout that fits your screen** — usable on desktop and mobile,
-  with keyboard-accessible type tabs.
-* **Private by design** — generation and downloads happen in your
-  browser rather than on a QR code server.
+* Nine QR payload types, live preview and validation.
+* Unlimited, static QR codes with no QR service expiration.
+* PNG, SVG, image clipboard and raw payload clipboard exports.
+* Color contrast warnings, four error correction levels, three module styles,
+  transparent exports and title-based filenames.
+* Local verification and image decoding with a native/fallback architecture.
+* Persistent appearance preferences, light/dark mode, opt-in Wi-Fi settings,
+  show/hide password, hidden network support and password-free templates.
+* A 60-card temporary queue, CSV import, duplicate detection, individual
+  removal, readable Wi-Fi password opt-in, and flexible print layouts.
+* Installable app shell, offline cache, bundled encoder and reader.
+* No third-party runtime CDN, backend, analytics or accounts.
+* Dependency-free Node.js tests and a GitHub Actions test workflow.
 
 ---
 
 ## 📂 Project Structure
 
-Already using the website? You can skip this part — it's a map of the
-code for anyone curious about how it works.
+Already using the website? This is a map of the code for developers.
 
-```
+```text
 QR-Studio/
-│
-├── index.html               The entire website.
-│                            HTML: page layout and input fields.
-│                            CSS: colors, cards, and responsive layout.
-│                            JavaScript: QR encoding, validation,
-│                            live preview, and image downloads.
-│
-├── qr-logic.test.cjs         Node tests of the actual embedded logic.
+├── index.html               Entire generator UI, styles, encoder and reader.
+├── manifest.webmanifest      Installable app metadata.
+├── sw.js                    App-shell service worker and offline cache.
+├── icon-192.png              App icon and favicon.
+├── icon-512.png              Large app / maskable icon.
+├── screenshot.png           Real browser screenshot for this README.
+├── qr-logic.test.cjs         Tests actual input and formatting logic.
+├── qr-e2e.test.cjs           Encoder → raster → decoder tests.
+├── .github/workflows/
+│   └── tests.yml            Runs node --test on pushes and pull requests.
 ├── README.md                This guide.
-├── THIRD-PARTY-LICENSE.txt  License notices for the bundled QR encoder.
-└── .nojekyll                Tells GitHub Pages to serve the files as-is.
+├── LICENSE                  MIT license for the project's own code.
+├── THIRD-PARTY-LICENSE.txt    Existing bundled encoder license notices.
+└── .nojekyll                Serve files directly on GitHub Pages.
 ```
 
-The QR encoder is bundled inside `index.html`, not fetched from a CDN.
-There is no separate server, database, `node_modules` folder, or build
-output to manage.
+The generator still has no build step. The core HTML works as a local file.
+The PWA assets are separate because service workers and manifests need to be
+served as web resources.
 
 ---
 
@@ -225,346 +224,213 @@ output to manage.
 
 ### 1. Clone this repository
 
-Open a terminal (the one inside VS Code works too) and run:
-
 ```bash
 git clone https://github.com/SVerma2696/QR-Studio.git
 cd QR-Studio
 ```
 
-Don't have Git? On the repository's main page, click **Code → Download
-ZIP**, then extract the ZIP file into a folder.
+Or choose **Code → Download ZIP** on GitHub and extract the files.
 
 ### 2. Open it
 
-Double-click `index.html`. Your browser opens the full QR generator.
-
-That's all — there are no dependencies to install and no build command.
-
-### 3. Make changes (optional)
-
-Open the project folder in VS Code and edit `index.html`. Save it, then
-refresh your browser to see your changes.
-
-If you prefer automatic refreshes, you can install the optional
-**Live Server** extension in VS Code, right-click `index.html`, and
-select **Open with Live Server**.
-
-### Checking your changes
-
-Before pushing a change to GitHub, try these checks in your browser:
-
-- Generate a Link QR code and scan it with your phone. Make sure the
-  destination is the same one you entered.
-- Try the Text, Wi-Fi, and Email tabs with sample data.
-- Download a PNG and SVG and check that both open correctly.
-- Change the PNG resolution and check the downloaded image dimensions.
-- Try two similar colors and check that the contrast warning appears.
-- Clear the input, or enter an invalid address, and check that the
-  download buttons are disabled.
-- Resize the browser window to a phone-sized width and check that all
-  controls remain usable.
-- Open the local `index.html` file while offline and generate a code.
-
-### Automated logic tests
-
-Install Node.js 18 or newer if you want to run the tests (not needed for
-website users). From the project folder:
+Double-click `index.html` to use the generator locally. To develop with
+service worker support, serve the folder using VS Code Live Server or, if
+Python is installed, run:
 
 ```bash
-node --test qr-logic.test.cjs
+python -m http.server 8000
 ```
 
-The 12 tests exercise the same pure `QRLogic` script the website runs:
-URL validation, Unicode, Wi-Fi escaping and warnings, email formatting,
-settings validation, password exclusion, safe templates, contrast, and
-duplicate detection. No npm install is needed. Browser and physical
-scan checks are still useful. There is no custom Actions test workflow.
+Open `http://localhost:8000/` in your browser. No Python or Node.js is
+required for the hosted website itself.
+
+### 3. Check your changes
+
+With Node.js 22 installed, run:
+
+```bash
+node --test
+```
+
+The suite contains 31 tests (18 pure logic and 13 encoder/decoder tests).
+It loads the actual named scripts from `index.html`, rather than copying
+application functions into the tests. The raster tests cover all nine QR
+types at all four error-correction levels, Unicode, numeric/alphanumeric
+modes, dot modules and corruption rejection. These are deterministic
+synthetic-image tests; they are not a full physical scanner test.
+
+GitHub runs the same command automatically in `.github/workflows/tests.yml`.
+Before release, also test real PNG/SVG downloads, CSV import, print preview,
+mobile layouts, image clipboard and offline reloads in your own browser.
 
 ---
 
 ## 🚀 Hosting on GitHub Pages
 
-**In plain words:** GitHub Pages takes the files in this repository and
-makes them available as an ordinary website. Because QR Studio doesn't
-need a backend, a static site is all it needs.
-
-### First-time setup
-
-1. Create a public repository called `QR-Studio` on GitHub.
-2. Put the project files in the root of the repository and commit
-   them to the `main` branch.
-3. Open the repository's **Settings → Pages**.
-4. Under **Build and deployment**, set Source to **Deploy from a branch**.
-5. Pick `main` and `/ (root)`, then click **Save**.
-6. When deployment succeeds, open the website link shown in Settings.
-
-For this repository, the expected address is:
+Keep the files at the repository root, commit and push them to `main`.
+Under **Settings → Pages**, select **Deploy from a branch → main → / (root)**.
+The website address stays the same:
 
 **<https://sverma2696.github.io/QR-Studio/>**
 
-### 🔄 Getting new versions
-
-The website doesn't have an installer or an auto-updater. When new code
-is pushed to the publishing branch, GitHub Pages redeploys it. Visitors
-can refresh the website to get the new version.
-
-To publish an update from VS Code, run these commands one at a time:
+To publish updates from your local repository:
 
 ```bash
 git status
 git add .
 git commit -m "Update QR Studio"
-git push
+git push origin main
 ```
 
-This assumes you've already connected your local repository to GitHub
-and set up the upstream branch.
+The test workflow is separate from GitHub Pages deployment. The service
+worker fetches the canonical HTML online and falls back to the cached copy
+offline. Bump its cache name when changing app assets. If an older installed
+version persists, reload online; if necessary clear the site's cached data
+or unregister the service worker in browser developer tools.
 
 ---
 
 ## 🔌 System Integrations (Data Flow)
 
-This section is for developers who want to see how the pieces fit
-together.
+### Generation and verification
 
-**In plain words:** QR Studio takes your input, turns it into the right
-kind of text, asks the bundled QR encoder to turn that text into a grid
-of squares, and then draws the grid as an image.
-
-### Generation loop
-
-```
-User input (Link / Text / Wi-Fi / Email)
-                    |
-                    v
-          QRLogic.build() [index.html]
-      Format and validate the input
-                    |
-                    v
-          TextEncoder (UTF-8 bytes)
-                    |
-                    v
-          QREngine + QRLevels
-      Select a QR version and build
-       the error-corrected matrix
-                    |
-                    v
-          update() [index.html]
-       Build SVG paths and preview
+```text
+Form input → QRLogic.build() → UTF-8 payload
+                              ↓
+                  QREngine (numeric / alpha / byte)
+                              ↓
+                Error correction + mask + QR matrix
+                              ↓
+                     SVG preview / PNG canvas
+                              ↓
+             BarcodeDetector or local QRRead reader
+                              ↓
+                     Exact payload comparison
 ```
 
-### Download loop
+### Batch printing
 
-```
-Generated QR matrix + selected colors
-                 |
-       +---------+---------+
-       |                   |
-       v                   v
-  Canvas rendering     svgMarkup()
-       |                   |
-       v                   v
-   PNG Blob             SVG Blob
-       |                   |
-       +---------+---------+
-                 |
-                 v
-         save() -> Browser download
+```text
+Current form or CSV → validation → encoding → temporary queue
+                                               ↓
+                         layout + paper + cut lines → print / PDF
 ```
 
-No entered content needs to travel through a remote API for either
-loop. GitHub Pages serves the website files; your browser does the
-actual generation.
+### Offline app shell
+
+```text
+HTTPS / localhost → service worker → cache HTML, manifest and icons
+                                ↓
+                 online: refresh HTML; offline: cached HTML
+```
+
+The service worker caches only app assets, not entered QR content or CSV
+files. Navigation requests use the canonical HTML cache key without query
+parameters. The original URL may still be visible in browser history or
+server logs when a template is opened.
 
 ---
 
 ## 📘 Concepts Demonstrated
 
-This section is a quick tour of the engineering ideas inside the
-project, for anyone reading the code rather than just using it.
-
-* **Data representation.** Links, text, Wi-Fi details, and email
-  drafts become strings, which the browser converts into UTF-8 bytes.
-  The bundled encoder converts those bytes into QR code data.
-* **Error correction.** The encoder uses Reed–Solomon error correction,
-  a mathematical way to recover information when some encoded data
-  has been damaged.
-* **QR version and mask selection.** The encoder chooses a code size
-  that fits the data, then compares mask patterns to avoid awkward
-  arrangements of dark and light squares.
-* **Raster and vector graphics.** PNG exports use an HTML canvas;
-  SVG exports describe the QR shapes using paths. Both come from the
-  same matrix.
-* **Integer pixel rendering.** PNG modules are drawn at whole-pixel
-  widths with a centered border instead of being blurred by fractional
-  scaling.
-* **Event-driven programming.** Browser input events update the preview;
-  changes while typing are briefly debounced to avoid unnecessary work.
-* **Input validation and accessibility.** Inputs are checked before
-  encoding, color contrast is measured, and the type tabs support
-  keyboard navigation.
-* **Static web architecture.** HTML, CSS, JavaScript, and the bundled
-  encoder are enough to deliver the entire application without a
-  server-side program.
+* **Protocol formatting:** URL, WIFI, mailto, iCalendar, vCard, tel and SMS
+  payloads, with escaping and UTF-8 validation.
+* **QR encoding:** Numeric mode packs three digits into ten bits;
+  alphanumeric mode packs two characters into eleven bits; byte mode
+  stores eight bits per byte. The encoder picks the appropriate single
+  mode for the whole input, not a globally optimized mixed-mode sequence.
+* **Error correction and masking:** Reed–Solomon parity, version selection,
+  interleaving and mask scoring turn text into a valid QR matrix.
+* **Raster decoding:** Sample a clean grid, recover format bits, identify
+  function modules, reverse the mask, deinterleave, check parity and decode
+  the original characters. The local reader does not correct corruption.
+* **Raster/vector graphics:** One matrix powers PNG and SVG exports with
+  integer-pixel raster rendering and an intact quiet zone.
+* **Data processing:** Quoted CSV parsing, batch validation, deduplication
+  and paginated print layout.
+* **Progressive enhancement:** Optional native barcode and clipboard APIs,
+  local fallbacks, service worker, and application manifest.
+* **Automated tests:** Test actual application code and end-to-end raster
+  round trips without external test libraries.
 
 ---
 
 ## 🔧 Requirements
 
-* A modern web browser with JavaScript enabled (Chrome, Edge, Firefox,
-  Safari, or another compatible browser).
-* Internet access to open the hosted website for the first time.
-  A downloaded copy of `index.html` can run offline.
-* Git and VS Code are optional, and only needed if you want to work
-  on the source using those tools.
-* No Python, Node.js, npm, database, API key, or paid service is needed
-  to run the website.
+* A modern JavaScript-enabled browser.
+* HTTPS or localhost for PWA registration and secure browser APIs.
+* Node.js 22 (or a compatible modern Node version) only for development tests.
+* No npm install, backend, API key or paid service for everyday use.
 
 ---
 
 ## How the QR codes actually work
 
-**In plain words:** a QR code is a little grid that stores information
-in its dark and light squares. A camera reads the grid and turns those
-squares back into the original information.
+QR Studio generates **static codes**. They encode the actual destination
+or information, not a managed redirect. A downloaded code does not expire
+when the website closes, but a linked webpage can disappear or become private.
 
-### Static vs. dynamic QR codes
+| Error correction | Approximate codeword recovery |
+| --- | --- |
+| L | 7% |
+| M | 15% |
+| Q | 25% |
+| H | 30% |
 
-| | Static (QR Studio) | Dynamic (redirect-based) |
-| --- | --- | --- |
-| What is encoded? | The original information or destination. | A redirect link managed elsewhere. |
-| Can the destination be changed after printing? | Not the encoded address itself. | Often, if the redirect service supports it. |
-| Does it depend on a QR service after creation? | No. | Yes. |
-| Does QR Studio charge for it? | No. | QR Studio does not generate managed dynamic codes. |
-
-QR Studio makes **static QR codes**. The code itself does not have an
-expiration date. If QR Studio goes offline, a code you've already
-downloaded still contains the same information.
-
-A link can still stop working if its destination is deleted, expires,
-changes address, or becomes private. QR Studio can't control that.
-
-### Error correction
-
-Think of error correction as adding spare information so a scanner
-can work out what some damaged parts of a QR code were supposed to say.
-
-| Level | Approximate codeword recovery | When to use it |
-| --- | --- | --- |
-| Low (L) | 7% | Clean digital displays and longer content. |
-| Medium (M) | 15% | Everyday use; the default. |
-| High (Q) | 25% | Printed material where extra redundancy is useful. |
-| Maximum (H) | 30% | When extra redundancy is worth a potentially denser code. |
-
-These percentages describe approximate recoverable codewords, not a
-guarantee that you can cover that percentage of the picture. Damage
-location, printing quality, and the scanner all matter.
-
-A higher level can make the grid denser for the same information.
-Don't assume the highest setting is always the easiest one to scan.
-
-### The quiet zone
-
-The empty border is part of the code's design. Scanners use it to
-separate the grid from everything around it.
-
-QR Studio adds a four-module quiet zone to every export. Keep it
-intact when placing the code on a flyer or poster.
+Higher error correction usually makes a code denser. Keep a four-module quiet
+zone, use high contrast, and test at the final printing size. These figures
+refer to QR error-correction capability, not guaranteed damage tolerance.
 
 ---
 
 ## 🔒 Privacy & Security
 
-QR Studio does not have an account system, analytics scripts, a persistent QR
-history, or a backend that receives the information you enter. The
-encoder is bundled in the page, and image files are generated locally.
-
-A few things to keep in mind:
-
-- **Wi-Fi passwords are not encrypted by the QR code.** Anyone with
-  the image can read the credentials. Only share networks you have
-  permission to share.
-- **Private text isn't private once you print it.** The same goes for
-  personal links, tokens, and email contents. A QR code is a format for
-  storing data, not a way to hide it.
-- **Scanning a link is a separate action.** The destination website
-  may have its own analytics, login requirements, or privacy policy.
-- **Hosting is separate from generation.** GitHub may process ordinary
-  request information when someone loads the hosted page. The
-  generator itself does not send entered QR payloads to GitHub.
-
-The app intentionally saves only appearance preferences and, if you
-opt in, Wi-Fi SSID, security, and hidden status in localStorage. It does
-not intentionally save passwords, link/text/email content, or the print
-queue. Queued QR payloads and any optional printed password are held in
-memory until removed or the page reloads. Browser autofill, clipboard
-history, downloads, printouts and template URLs are separate things to
-consider. Your downloaded images remain wherever your browser saved them.
+Generation, scanning, imports and downloads run locally in your browser.
+Wi-Fi passwords are not intentionally saved in preferences or template URLs.
+The print queue is held in memory and discarded on reload. Anyone with a
+Wi-Fi QR image can recover the credentials, so share it only with the
+intended audience. Copying data or images may put it in your OS clipboard
+history; downloaded files and print jobs can also contain sensitive data.
+QR Studio does not automatically open decoded links. Treat unknown QR
+contents as untrusted, and avoid publishing private information in posters.
 
 ---
 
 ## Known limits
 
-**Can I edit a link after printing the QR code?**
-
-No. The link is stored inside the code. Create a new code if the
-address changes, or update the content at the original address.
-
-**Why won't my code scan?**
-
-Try a dark QR color on a light background, make sure the border isn't
-cropped, and test it at the final printed size. Long content makes a
-denser grid, so it may need to be printed larger.
-
-**Why does it say my content is too long?**
-
-QR codes only have so much room. The amount depends on the UTF-8
-byte length and the error correction level. Shorten the text or use
-a lower correction level. For long information, consider linking to a
-public document instead.
-
-**Does every phone understand Wi-Fi and email QR codes?**
-
-Not necessarily. Different scanners handle these formats differently.
-Unicode text and emoji interpretation can also vary between scanners.
-Try the actual phone or scanner you'll be using.
-
-**Can it track how many people scanned my poster?**
-
-No. There is no redirect server or scan analytics built into QR Studio.
-
-**Can it add logos, generate a CSV of codes, or manage dynamic links?**
-
-No. QR Studio supports a manually assembled batch print queue, but not
-CSV bulk import or managed dynamic links. Logos inside the QR matrix are
-not supported, to avoid obscuring the encoded data.
+* BarcodeDetector availability varies by browser and operating system.
+  The offline reader is not a general-purpose photo scanner; it handles
+  intact, straight, square QR images with supported modes. It is a small
+  project-specific implementation, not jsQR.
+* Calendar/contact/SMS support varies by camera app. Check on target devices.
+* Transparent or decorative codes need more careful testing. No center logo
+  is added; this keeps finder and data modules unobstructed.
+* CSV import is capped at 60 unique queued cards and 1 MB per file. Raw
+  Wi-Fi, calendar and contact payloads should be validated by their creator.
+* PWA installation, actual offline cache behavior, clipboard and printer
+  output depend on device/browser support. No analytics, dynamic redirects,
+  synchronization or server-side storage are provided.
+* The encoder optimizes entire numeric or alphanumeric inputs, not mixed
+  segments or Kanji/ECI modes. The bundled reader supports modes 1, 2 and 4.
 
 ---
 
 ## 🎓 Credits & Professional Attributions
 
-QR Studio is a personal project by **Saksham Verma**, created to solve
-an everyday problem for students and creators while demonstrating
-client-side web development.
-
-The QR encoding implementation uses **QRCode for JavaScript** by
-**Kazuhiko Arase** (MIT license), bundled from
-[`qrcode-terminal` 0.12.0](https://github.com/gtanner/qrcode-terminal).
-The QR mathematics are provided by that library; the website supplies
-the interface, payload formatting, validation, preview, and export
-logic.
-
-The term "QR Code" is a registered trademark of DENSO WAVE
-INCORPORATED.
+* **Author:** Saksham Verma.
+* **Original project:** [WiFi_QRCode](https://github.com/SVerma2696/WiFi_QRCode).
+* **QR encoder:** QRCode for JavaScript, Kazuhiko Arase, MIT; bundled from
+  qrcode-terminal 0.12.0, with local changes for numeric/alphanumeric encoding
+  explicit zero padding in the polynomial calculation, and a corrected
+  version 15-H Reed–Solomon block table entry.
+* **QR reader:** QR Studio's local clean-image decoder, built on the bundled
+  QR format/block/mask helpers. Browser BarcodeDetector is optional.
+* **Testing:** Node.js built-in test runner.
 
 ---
 
 ## License
 
-The bundled third-party code and its license notices are documented in
-[`THIRD-PARTY-LICENSE.txt`](THIRD-PARTY-LICENSE.txt).
-
-The supplied project does not currently contain a separate license for
-the original QR Studio website code. The third-party notices do not
-automatically license the rest of the project.
+The project's own code is available under the [MIT License](LICENSE).
+Existing third-party components retain their own notices in
+[THIRD-PARTY-LICENSE.txt](THIRD-PARTY-LICENSE.txt).
